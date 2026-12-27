@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DividendFlow</title>
+<style>
+body{font-family:sans-serif;background:#0f172a;color:#fff;margin:0;padding:20px}
+.card{background:#1e293b;padding:20px;border-radius:16px;margin-bottom:20px}
+input,button{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:0;box-sizing:border-box}
+button{background:#22c55e;color:#fff;font-weight:bold}
+.hasil{font-size:18px;line-height:1.7}
+</style>
+</head>
+<body>
+<h1>💰 DividendFlow</h1>
+
+<div class="card">
+<h2>Kalkulator Dividen</h2>
+<input id="kode" placeholder="Kode saham, contoh BBRI">
+<input id="lot" type="number" placeholder="Jumlah lot">
+<input id="harga" type="number" placeholder="Harga per lembar (Rp)">
+<input id="dps" type="number" placeholder="Dividen per lembar (Rp)">
+<button onclick="hitung()">Hitung & Simpan</button>
+<div class="hasil" id="hasil"></div>
+</div>
+
+<div class="card">
+<h2>Portofolio Saya</h2>
+<div id="daftar"></div>
+<button onclick="hapus()">Hapus Semua Catatan</button>
+</div>
+
+<script>
+let data=JSON.parse(localStorage.getItem('dividendflow')||'[]');
+const rp=n=>'Rp'+Math.round(n).toLocaleString('id-ID');
+function tampil(){
+ daftar.innerHTML=data.length?data.map(x=>`<p><b>${x.kode}</b> - ${x.lot} lot<br>Modal: ${rp(x.modal)}<br>Dividen/tahun: <b>${rp(x.dividen)}</b></p><hr>`).join(''):'Belum ada catatan.';
+}
+function hitung(){
+ let lot=+document.getElementById('lot').value;
+ let harga=+document.getElementById('harga').value;
+ let dps=+document.getElementById('dps').value;
+ let kode=document.getElementById('kode').value.toUpperCase()||'SAHAM';
+ let lembar=lot*100, modal=lembar*harga, dividen=lembar*dps;
+ hasil.innerHTML=`Modal: <b>${rp(modal)}</b><br>Dividen per tahun: <b>${rp(dividen)}</b><br>Rata-rata per bulan: <b>${rp(dividen/12)}</b><br>Yield: <b>${modal?(dividen/modal*100).toFixed(2):0}%</b>`;
+ data.push({kode,lot,modal,dividen});
+ localStorage.setItem('dividendflow',JSON.stringify(data));
+ tampil();
+}
+function hapus(){data=[];localStorage.removeItem('dividendflow');tampil();}
+tampil();
+</script>
+</body>
+</html>
